@@ -175,13 +175,13 @@ const fit=()=>document.querySelectorAll('.fit').forEach(e=>{const w=+e.dataset.w
 const safe=()=>({...d(),h1:d().h1||'__',h3:d().h3||'__',ch:d().ch||'__',v1:d().v1||'__',date:d().date||S.prev?.date||FIRST.date});
 function go(x,one=false){undo=null;at=x;single=one;draw();scrollTo(0,0);if(x!=='home'){const h=document.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true})}}
 function draw(){
- const n=typeof at==='number';$('nav').hidden=at==='home'||at==='check';$('bar').hidden=!n||single;if(n)document.querySelector('#bar i').style.width=(at+1)/N*100+'%';
+ const n=typeof at==='number';$('nav').hidden=at==='home';$('bar').hidden=!n||single;if(n)document.querySelector('#bar i').style.width=(at+1)/N*100+'%';
  $('where').textContent=n&&!single?`${when()} 주보 — ${N}개 중 ${at+1}번째`:`소망교회 주보 만들기`;
- $('next').textContent=single?'고쳤습니다':at===N-1?'다 적었습니다':'다음';$('prev').hidden=single;
+ $('next').textContent=at==='check'?'인쇄하기':single?'고쳤습니다':at===N-1?'다 적었습니다':'다음';$('prev').hidden=single||at==='check';
  if(at==='home'){const started=STEPS.slice(0,-1).some((s,i)=>i!==1&&s.val());
-  $('main').innerHTML=`<div class="home"><div class="cover" aria-hidden="true">${Core.fillSvg(T.pages,safe())[0]}</div><div><h1>${when()}<br>주보</h1><p>${S.done?'다 만든 주보입니다. 다시 인쇄하거나 고칠 수 있습니다.':started?'적으시던 것이 남아 있습니다.':'묻는 것만 차례대로 적으시면 됩니다.'}</p><button class="main" id="start">${S.done?'주보 보기·인쇄':started?'이어서 만들기':'주보 만들기'}</button><button id="extra">날짜·호수 고치기</button></div></div>`;fit();return}
+  $('main').innerHTML=`<div class="home"><div class="cover" aria-hidden="true">${Core.fillSvg(T.pages,safe())[0]}</div><div><h1>${when()}<br>주보</h1><p>${S.done?'다 만든 주보입니다. 다시 인쇄하거나 고칠 수 있습니다.':started?'적으시던 것이 남아 있습니다.':'묻는 것만 차례대로 적으시면 됩니다.'}</p><button class="main" id="start">${S.done?'주보 보기·고치기':started?'이어서 만들기':'주보 만들기'}</button>${S.done?'<button class="main" id="print">인쇄하기</button>':''}<button id="extra">날짜·호수 고치기</button></div></div>`;fit();return}
  if(at==='check'){const pg=Core.fillSvg(T.pages,safe());
-  $('main').innerHTML=`<div class="noprint"><h1>다 되었는지 봐 주세요</h1><p>틀린 곳이 있으면 ‘고치기’를 누르세요.</p>${[...STEPS,EXTRA].map((s,i)=>{const b=s.bad();return`<div class="item ${b?'no':''}"><div><span>${s.name}</span><b>${b?'아직 덜 적었습니다':esc(s.val())}</b></div><button data-go="${i<N?i:'extra'}" aria-label="${s.name} 고치기">고치기</button></div>`}).join('')}<p id="msg" role="alert"></p><div class="btns"><button class="main" id="print">인쇄하기</button><button class="main" id="hwp">한글파일로 저장</button><button class="main" id="share">${CAN?'카카오톡으로 보내기':'PDF로 저장'}</button><button id="home">처음 화면</button></div><p>인쇄할 때는 <b>가로</b>, <b>양면(짧은 쪽으로 넘김)</b>으로 하시면 반으로 접는 주보가 됩니다.</p><h2>이렇게 나옵니다</h2></div>${pg.map(x=>`<div class="page">${x}</div>`).join('')}`;fit();pdf=null;if(CAN&&![...STEPS,EXTRA].some(s=>s.bad()))prepare();return}
+  $('main').innerHTML=`<div class="noprint"><h1>다 되었는지 봐 주세요</h1><p>틀린 곳이 있으면 ‘고치기’를 누르세요.</p>${[...STEPS,EXTRA].map((s,i)=>{const b=s.bad();return`<div class="item ${b?'no':''}"><div><span>${s.name}</span><b>${b?'아직 덜 적었습니다':esc(s.val())}</b></div><button data-go="${i<N?i:'extra'}" aria-label="${s.name} 고치기">고치기</button></div>`}).join('')}<p id="msg" role="alert"></p><div class="btns"><button class="main" id="hwp">한글파일로 저장</button><button class="main" id="share">${CAN?'카카오톡으로 보내기':'PDF로 저장'}</button><button id="home">처음 화면</button></div><p>인쇄할 때는 <b>가로</b>, <b>양면(짧은 쪽으로 넘김)</b>으로 하시면 반으로 접는 주보가 됩니다.</p><h2>이렇게 나옵니다</h2></div>${pg.map(x=>`<div class="page">${x}</div>`).join('')}`;fit();pdf=null;if(CAN&&![...STEPS,EXTRA].some(s=>s.bad()))prepare();return}
  $('main').innerHTML=`<h1>${cur().h}</h1>${cur().ask()}<p id="msg" role="alert"></p>`;
  document.querySelectorAll('[data-k]').forEach(e=>e.value=d()[e.dataset.k]??'');document.querySelectorAll('[data-n]').forEach(e=>e.value=d().news[e.dataset.n]??'');document.querySelectorAll('[data-g]').forEach(e=>e.value=S.g[e.dataset.g]??'');live()}
 function live(){const l=$('live');if(l)l.textContent=STEPS[2].val()||'';const t=$('turns');if(t){const a=Core.turnsOf(d().reading);t.innerHTML=a.length?a.map((x,i)=>`<div class="turn ${x.w==='다같이'?'all':''}"><b>${x.w}</b><span>${esc(x.t)}</span></div>`).join(''):'<p class="last">아직 적은 것이 없습니다.</p>'}
@@ -207,6 +207,7 @@ async function send(){if(!ready())return;finish();if(!pdf){note('보낼 파일�
  if(!CAN){down(pdf,pdf.name);note(`‘${pdf.name}’ 파일을 저장했습니다. ‘다운로드’ 폴더에 있습니다.`,1);return}
  try{await navigator.share({files:[pdf]});note('보냈습니다.',1)}catch(x){if(x.name!=='AbortError'){down(pdf,pdf.name);note('바로 보내지 못해 핸드폰에 저장했습니다. 카카오톡에서 파일로 보내 주세요.',1)}}}
 const ready=()=>{const i=[...STEPS,EXTRA].findIndex(s=>s.bad());if(i<0)return true;const s=[...STEPS,EXTRA][i];$('msg').textContent=`‘${s.name}’을(를) 먼저 적어 주세요.`;$('msg').scrollIntoView({block:'center'});return false};
+const toPrint=()=>{if(ready()){finish();print()}};
 const finish=()=>{S.done=true;{const n=+d().gno;if(n&&!S.gy[n])S.gy[n]={t:d().rtitle,r:d().reading}}S.lib=[{t:d().rtitle,r:d().reading},...S.lib.filter(x=>x.t!==d().rtitle)].slice(0,200);save()};
 document.addEventListener('input',e=>{const{k,n,g}=e.target.dataset;if(g){let v=e.target.value;if(g!=='book'){v=v.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v}S.g[g]=v;$(g==='no'?'nmsg':'gmsg').textContent='';save();return}if(k){let v=e.target.value;if(e.target.inputMode==='numeric'){v=v.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v}d()[k]=v}else if(n)d().news[n]=e.target.value;else return;S.done=false;if($('msg'))$('msg').textContent='';save();live()});
 document.addEventListener('change',async e=>{if(e.target.id!=='bookfile'||!e.target.files[0])return;let o={};try{const b=await e.target.files[0].arrayBuffer();let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{s=new TextDecoder('euc-kr').decode(b)}o=Core.parseBook(s)}catch{}const n=Object.keys(o).length;if(n){Object.assign(S.gy,o);save();draw()}$('bmsg').textContent=n?`교독문 ${n}개를 넣었습니다. 이제 번호만 넣으면 됩니다.`:'교독문 파일이 아닌 것 같습니다. 파일을 다시 골라 주세요.'});
@@ -228,8 +229,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='old')$('oldlist').innerHTML=$('oldlist').innerHTML?'':`<div class="btns">${S.lib.map((x,i)=>`<button class="pick" data-lib="${i}">${esc(x.t)}</button>`).join('')}</div>`;
  else if(b.id==='start'){navigator.storage?.persist?.().catch(()=>{});badTel()?go('setup'):begin()}
  else if(b.id==='extra')go('extra',true);else if(b.id==='home')go('home');
- else if(b.id==='next')next();else if(b.id==='prev')go(at===0||at==='setup'?'home':at-1);
- else if(b.id==='print'&&ready()){finish();print()}
+ else if(b.id==='next')at==='check'?toPrint():next();else if(b.id==='prev')go(at===0||at==='setup'?'home':at-1);
+ else if(b.id==='print'){go('check');toPrint()}
  else if(b.id==='share')send();
  else if(b.id==='hwp'&&ready()){try{const f=Core.makeHwp(T,d()),a=document.createElement('a'),name=`소망교회${d().date.slice(2).replace(/-/g,'')}.hwp`;a.href=URL.createObjectURL(new Blob([f],{type:'application/x-hwp'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);finish();$('msg').style.color='#24591a';$('msg').textContent=`‘${name}’ 파일을 저장했습니다. ‘다운로드’ 폴더에 있습니다.`}catch(x){$('msg').textContent='저장하지 못했습니다: '+x.message}}});
 draw();
